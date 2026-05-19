@@ -6,6 +6,7 @@
 SRC		 = .
 OBJ		 = build
 TGT		 = $(OBJ)/scp
+TOP		 = $(SRC)
 
 BUILDAR		 = ar
 BUILDCC		?= cc
@@ -100,6 +101,7 @@ MAKEFLAGS	+= -Rr
 DOCS		 = $(wildcard $(SRC)/*.md $(SRC)/docs/*.md)
 OBJ_DEPS	 = $(OBJ)/include/version.h
 
+export KCONFIG_CONFIG := $(TOP)/.config
 export KCONFIG_AUTOCONFIG := $(OBJ)/include/config/auto.conf
 export KCONFIG_AUTOHEADER := $(OBJ)/include/config.h
 
@@ -129,7 +131,7 @@ clobber:
 	$(Q) rm -fr $(OBJ)
 
 distclean:
-	$(Q) rm -fr $(OBJ) ..config* .config*
+	$(Q) rm -fr $(OBJ) $(TOP)/..config* $(TOP)/.config*
 
 html: $(OBJ)/docs
 
@@ -137,7 +139,7 @@ scp: $(TGT)/scp.bin
 
 tools: $(tools-all)
 
-.config:;
+$(TOP)/.config:;
 
 %/.:
 	$(Q) mkdir -p $*
@@ -185,7 +187,7 @@ $(OBJ)/%.tab.c $(OBJ)/%.tab.h: $(SRC)/%.y
 
 $(OBJ)/include/config.h: $(OBJ)/include/config/auto.conf;
 
-$(OBJ)/include/config/auto.conf: $(OBJ)/3rdparty/kconfig/conf .config
+$(OBJ)/include/config/auto.conf: $(OBJ)/3rdparty/kconfig/conf $(TOP)/.config
 	$(M) GEN $@
 	$(Q) $< --syncconfig $(SRC)/Kconfig
 
